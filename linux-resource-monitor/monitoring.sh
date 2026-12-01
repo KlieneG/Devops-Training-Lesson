@@ -27,7 +27,7 @@ ram=$(free -h | awk '/^Mem:/ {print $3 "/" $2}')
 
 # Display results
 echo "===== Linux Resource Monitoring ====="
-#echo "Disk Free: $disk"
+echo "Disk Free: $disk"
 echo "CPU Usage: $cpu"
 echo "Uptime: $system_uptime"
 echo "Failed Login: $failed_login"
