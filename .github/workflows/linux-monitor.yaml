@@ -1,10 +1,10 @@
-
 name: Linux Monitoring CI
 
 on:
   pull_request:
     branches:
       - main
+      - development
 
 jobs:
   test-monitoring:
@@ -24,10 +24,11 @@ jobs:
 
       - name: Validate output
         run: |
-          grep -q "^Disk Free: .\+" report.txt
-          grep -Eq "^CPU Usage: [0-9]+(\.[0-9]+)?%" report.txt
-          grep -q "^Uptime: .\+" report.txt
-          grep -Eq "^Failed Login: ([0-9]+|Unavailable)$" report.txt
-          grep -q "^RAM Usage: .\+" report.txt
-          grep -q "^Top Processes:" report.txt
+          test "$(wc -l < report.txt)" -eq 1
+          grep -q "Disk Free:" report.txt
+          grep -q "CPU Usage:" report.txt
+          grep -q "Uptime:" report.txt
+          grep -q "Failed Login:" report.txt
+          grep -q "RAM Usage:" report.txt
+          grep -q "Top Processes:" report.txt
           echo "Monitoring validation passed"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Linux Resource Monitoring every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Unit=monitoring.service
+
+[Install]
+WantedBy=timers.target
