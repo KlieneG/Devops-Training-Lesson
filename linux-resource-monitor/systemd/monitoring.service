@@ -1,0 +1,9 @@
+[Unit]
+Description=Linux Resource Monitoring
+
+[Service]
+Type=oneshot
+User=klieneg
+ExecStart=/bin/bash /mnt/c/Users/klieneg/Desktop/Devops-Training-Lesson/linux-resource-monitor/monitoring.sh
+StandardOutput=append:/home/klieneg/monitoring-logs/systemd-monitoring.log
+StandardError=append:/home/klieneg/monitoring-logs/systemd-error.log
