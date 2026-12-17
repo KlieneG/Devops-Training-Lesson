@@ -2,8 +2,9 @@
 Description=Run Linux Resource Monitoring every minute
 
 [Timer]
-OnBootSec=1min
-OnUnitActiveSec=1min
+OnCalendar=*:0/1
+AccuracySec=1s
+Persistent=true
 Unit=monitoring.service
 
 [Install]
