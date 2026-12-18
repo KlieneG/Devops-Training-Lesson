@@ -1,7 +1,6 @@
-## Description
+# Linux Resource Monitoring
 
-A simple Bash script that monitors Linux system resources
-and displays the results in a single-line log format.
+A simple Bash script that monitors Linux system resources and displays the results in a timestamped single-line format.
 
 ## Features
 
@@ -9,125 +8,84 @@ and displays the results in a single-line log format.
 - CPU utilization
 - Top 5 processes
 - System uptime
-- Authentication failures
+- Failed login count
 - RAM usage
-- Timestamped logging
-- Automated execution using Cron
-- Automated execution using systemd
-
-## Requirements
-
-- Linux or Ubuntu WSL
-- Bash
-- Cron
-- systemd
 
 ## Manual Execution
 
-Run from the linux-resource-monitor directory:
+bash linux-resource-monitor/monitoring.sh
 
-```bash
-bash monitoring.sh
-```
+## Continuous Monitoring
 
-## Logging
+The `loop.sh` script repeatedly executes the monitoring script.
 
-Create a log directory:
+bash linux-resource-monitor/loop.sh
 
-```bash
+The default waiting interval is 60 seconds. To change the interval, edit the following variable inside `loop.sh`:
+
+interval=60
+
+Press Ctrl+C to stop manual continuous monitoring.
+
+## Crontab
+
+Create the log directory:
 mkdir -p ~/monitoring-logs
-```
 
-Save monitoring results:
-
-```bash
-bash monitoring.sh >> ~/monitoring-logs/monitoring.log
-```
-
-## Cron Automation
-
-Open Crontab:
-
-```bash
+Open the crontab configuration:
 crontab -e
-```
 
-Add the scheduled command from crontab.txt.
-Adjust the script path if necessary.
+Refer to `crontab.txt` for the scheduled command. Update the script path to match your environment.
 
-Verify the scheduled task:
+View the monitoring logs:
 
-```bash
-crontab -l
-```
-
-View monitoring logs:
-
-```bash
 tail -f ~/monitoring-logs/monitoring.log
-```
 
-## Systemd Automation
+Disable the monitoring Cron entry before using the Systemd service to avoid duplicate monitoring.
 
-Disable the monitoring Cron entry before using systemd.
+## Systemd Service
 
-From the linux-resource-monitor directory, review the
-service file and adjust the username and paths to match
-your environment.
+The Systemd service manages the continuous monitoring loop and automatically restarts it if the process unexpectedly exits.
 
-Copy the configuration files:
+Create the log directory:
 
-```bash
-sudo cp systemd/monitoring.service /etc/systemd/system/
-sudo cp systemd/monitoring.timer /etc/systemd/system/
-```
+mkdir -p ~/monitoring-logs
 
-Reload systemd:
+Review the username and file paths inside `systemd/monitoring.service` before installation.
 
-```bash
+Install the service:
+
+sudo cp linux-resource-monitor/systemd/monitoring.service /etc/systemd/system/
 sudo systemctl daemon-reload
-```
+sudo systemctl enable --now monitoring.service
 
-Enable and start the timer:
 
-```bash
-sudo systemctl enable --now monitoring.timer
-```
+Check the service status:
+systemctl status monitoring.service --no-pager
 
-Check the timer:
 
-```bash
-systemctl status monitoring.timer
-systemctl list-timers --all monitoring.timer
-```
-
-View monitoring logs:
-
-```bash
+View the monitoring logs:
 tail -f ~/monitoring-logs/systemd-monitoring.log
-```
 
-Stop automatic execution:
+View the error log:
+cat ~/monitoring-logs/systemd-error.log
 
-```bash
-sudo systemctl disable --now monitoring.timer
-```
+Stop the service:
+sudo systemctl stop monitoring.service
 
-## Continuous Integration
 
-GitHub Actions performs the following checks:
+Disable automatic startup:
+sudo systemctl disable monitoring.service
 
-- Bash syntax validation
-- Script execution
-- Single-line output validation
-- Required monitoring labels
+## GitHub Actions
 
-## Known Limitations
+The workflow validates Bash syntax, script execution, single-line output, and the presence of the six monitoring metrics.
 
-- Disk monitoring checks the root filesystem only.
-- Failed login monitoring depends on authentication logs.
-- Authentication failure counts may include sudo failures.
-- Cron and systemd require WSL to remain running.
-- Log files grow continuously without log rotation.
-- Configuration paths depend on the local environment.
-- CI does not test Cron or systemd execution.
+## Limitations
+
+- WSL must remain running for continuous monitoring.
+- Monitoring intervals include the script execution time.
+- Failed login information depends on authentication log availability and matching log entries.
+- Disk monitoring checks the Linux root filesystem.
+- Log rotation is not yet implemented.
+- CI does not verify actual Systemd or Cron execution.

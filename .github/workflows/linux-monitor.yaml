@@ -15,7 +15,9 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Check Bash syntax
-        run: bash -n linux-resource-monitor/monitoring.sh
+        run: |
+          bash -n linux-resource-monitor/monitoring.sh
+          bash -n linux-resource-monitor/loop.sh
 
       - name: Run monitoring script
         run: |
