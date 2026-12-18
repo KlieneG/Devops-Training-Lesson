@@ -1,52 +1,91 @@
-
 # Linux Resource Monitoring
 
-## Description
-
-This is a simple Bash script that monitors Linux system resources.
+A simple Bash script that monitors Linux system resources and displays the results in a timestamped single-line format.
 
 ## Features
 
-- Check available disk space
-- Check CPU utilization
-- Display top 5 processes
-- Check system uptime
-- Check authentication failures
-- Check RAM usage
+- Disk free space
+- CPU utilization
+- Top 5 processes
+- System uptime
+- Failed login count
+- RAM usage
 
-## Requirements
+## Manual Execution
 
-- Linux or Ubuntu WSL
-- Bash
+bash linux-resource-monitor/monitoring.sh
 
-## Usage
+## Continuous Monitoring
 
-Run the following command:
+The `loop.sh` script repeatedly executes the monitoring script.
 
-```bash
-bash monitoring.sh
-```
+bash linux-resource-monitor/loop.sh
 
-## Commands Used
+The default waiting interval is 60 seconds. To change the interval, edit the following variable inside `loop.sh`:
 
-- df - Check disk space
-- top - Check CPU utilization
-- ps - Display running processes
-- uptime - Check system uptime
-- grep - Search authentication logs
-- free - Check RAM usage
-- awk - Extract specific values
+interval=60
 
-## Known Limitations
+Press Ctrl+C to stop manual continuous monitoring.
 
-- Disk monitoring checks the root filesystem.
-- Failed login monitoring counts authentication failure
-  messages in /var/log/auth.log.
-- Failed login results may be unavailable if the log
-  file is missing or permission is denied.
+## Crontab
 
-## Continuous Integration
+Create the log directory:
+mkdir -p ~/monitoring-logs
 
-GitHub Actions checks the script syntax, executes the
-script, and validates the output when a pull request
-is created or updated.
+Open the crontab configuration:
+crontab -e
+
+Refer to `crontab.txt` for the scheduled command. Update the script path to match your environment.
+
+View the monitoring logs:
+
+tail -f ~/monitoring-logs/monitoring.log
+
+Disable the monitoring Cron entry before using the Systemd service to avoid duplicate monitoring.
+
+## Systemd Service
+
+The Systemd service manages the continuous monitoring loop and automatically restarts it if the process unexpectedly exits.
+
+Create the log directory:
+
+mkdir -p ~/monitoring-logs
+
+Review the username and file paths inside `systemd/monitoring.service` before installation.
+
+Install the service:
+
+sudo cp linux-resource-monitor/systemd/monitoring.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now monitoring.service
+
+
+Check the service status:
+systemctl status monitoring.service --no-pager
+
+
+View the monitoring logs:
+tail -f ~/monitoring-logs/systemd-monitoring.log
+
+View the error log:
+cat ~/monitoring-logs/systemd-error.log
+
+Stop the service:
+sudo systemctl stop monitoring.service
+
+
+Disable automatic startup:
+sudo systemctl disable monitoring.service
+
+## GitHub Actions
+
+The workflow validates Bash syntax, script execution, single-line output, and the presence of the six monitoring metrics.
+
+## Limitations
+
+- WSL must remain running for continuous monitoring.
+- Monitoring intervals include the script execution time.
+- Failed login information depends on authentication log availability and matching log entries.
+- Disk monitoring checks the Linux root filesystem.
+- Log rotation is not yet implemented.
+- CI does not verify actual Systemd or Cron execution.

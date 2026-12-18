@@ -1,0 +1,14 @@
+[Unit]
+Description=Linux Resource Monitoring
+
+[Service]
+Type=simple
+User=klieneg
+ExecStart=/bin/bash /mnt/c/Users/klieneg/Desktop/Devops-Training-Lesson/linux-resource-monitor/loop.sh
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/klieneg/monitoring-logs/systemd-monitoring.log
+StandardError=append:/home/klieneg/monitoring-logs/systemd-error.log
+
+[Install]
+WantedBy=multi-user.target
